@@ -21,7 +21,8 @@ export const GAME = {
   title: "Német vonatút",
   settingsTitle: "⚙️ Szülői beállítások",
   storeKey: "nemet_kezdo_v1", simKey: "nemet_kezdo_sim",
-  firebase: FIREBASE_CONFIG,      // üres apiKey → helyi mód (lásd FIREBASE.md)
+  firebase: FIREBASE_CONFIG,      // közös learn-projekt (FIREBASE.md)
+  cloudApp: "nemet",              // a játék saját ága a felhőben: families/{család}/apps/nemet – ne változtasd meg
   serviceWorker: "",
   bodyClass: "",
   logo: "🚂", mascot: "🐕",

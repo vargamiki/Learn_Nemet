@@ -122,6 +122,15 @@ test('Minden német szöveg nyelvjelölést kap (német hang olvassa fel)', () =
   assert(speechParts(t('ragozas', 'verb:lesen|1').q, 'hu-HU').some(x => x.lang === 'de-DE' && /Du/.test(x.text)));
 });
 
+test('Igeragozás: választásnál az ige mind a hat alakja ott van (az egyformák egyszer)', () => {
+  for (const [v, { forms }] of Object.entries(CONJ)) for (const level of [1, 2]) for (let i = 0; i < 6; i++) {
+    const task = t('ragozas', `verb:${v}|${i}`, level);
+    assert.equal(task.answer.kind, 'choice');
+    assert.deepEqual([...task.answer.options].sort(), [...new Set(forms)].sort(), `${v} ${i}`);
+  }
+  assert.equal(t('ragozas', 'verb:lernen|1', 3).answer.kind, 'text');
+});
+
 test('Rendhagyó és elváló alakok, német helyesírás', () => {
   assert(t('ragozas', 'verb:basteln|0').check('bastele').ok);
   assert(t('ragozas', 'verb:lesen|1').check('liest').ok);

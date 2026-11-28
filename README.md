@@ -17,7 +17,7 @@ A program a Matek Űrkalanddal és a Helyesírás Kalanddal **közös vázon** f
 ## Felépítés
 
 - `js/main.js`: indítás – `startShell({ game: GAME, pack: PACK })`.
-- `js/core/`, `js/shell/`, `css/style.css`, `tests/keret.test.mjs`: a közös váz. Forrása a [Learn_keret](https://github.com/vargamiki/Learn_keret) repó; itt nem szerkesztjük. A keret-repóban futtatott `node tools/keret-masolas.mjs ../Learn_Nemet` másolja át. A `KERET_VERZIO` rögzíti a verziót (jelenleg 1.17.0), a `tests/keret.test.mjs` jelzi, ha valaki kézzel átírta a másolatot.
+- `js/core/`, `js/shell/`, `css/style.css`, `tests/keret.test.mjs`: a közös váz. Forrása a [Learn_keret](https://github.com/vargamiki/Learn_keret) repó; itt nem szerkesztjük. A keret-repóban futtatott `node tools/keret-masolas.mjs ../Learn_Nemet` másolja át. A `KERET_VERZIO` rögzíti a verziót (jelenleg 1.18.0), a `tests/keret.test.mjs` jelzi, ha valaki kézzel átírta a másolatot.
 - `index.html`: saját (cím, ikon, kezdő szövegek); a keret mintájának változásait kézzel kell átvezetni.
 - `js/game/`: a játék paraméterei – vonatos szövegek, Dackel, ⭐ pont (`config.js`), 12 vasutas rang Utastól Mozdonyvezető-legendáig (`ranks.js`), avatarok és német tájak (`cosmetics-catalog.js`), Adventskalender és ünnepek (`events.js`), ajándékdobozok (`gifts.js`), adatátállás (`migrate.js`), Firebase (`firebase-config.js`).
 - `js/pack/`: a tananyag

@@ -122,7 +122,8 @@ function verbTask(base, w, v, L, n, rng) {
     return g.tip;
   };
   return finish(base, { q: question(label, `${SUBJECTS[i]} ___${tail}`, `(${D(w.de)}${i === 5 ? ': ők vagy Ön, Önök' : ''})`),
-    answer: L === 3 ? text(answer) : makeChoice(answer, forms, n, rng), solution: w.de === 'basteln' && i === 0 ? [answer, 'bastele'] : answer,
+    // választásnál az ige összes (különböző) alakja ott van, keverve; a Kihívás szinten beírás
+    answer: L === 3 ? text(answer) : { kind: 'choice', options: rng.shuffle(unique(forms)), correct: answer }, solution: w.de === 'basteln' && i === 0 ? [answer, 'bastele'] : answer,
     tip: g.tip, slip, rule: g.rule, reason: g.reason, extra: [g.table], help: [g.help, g.rule] });
 }
 function pluralTask(base, w, L, n, rng) {

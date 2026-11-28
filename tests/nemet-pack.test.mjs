@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PACK, PLURAL_NOUNS } from '../js/pack/index.js';
 import { WORDS } from '../js/pack/words.js';
-import { CONJ, PERSONS, TAILS } from '../js/pack/grammar.js';
+import { CONJ, PERSONS, TAILS, markForm } from '../js/pack/grammar.js';
 import { CONTEXT } from '../js/pack/context.js';
 import { normalizePack } from '../js/core/pack-contract.js';
 import { makeRng } from '../js/core/rng.js';
@@ -129,6 +129,25 @@ test('Igeragozás: választásnál az ige mind a hat alakja ott van (az egyform�
     assert.deepEqual([...task.answer.options].sort(), [...new Set(forms)].sort(), `${v} ${i}`);
   }
   assert.equal(t('ragozas', 'verb:lernen|1', 3).answer.kind, 'text');
+});
+
+test('Kiemelés: a toldalék félkövér, a tőhangváltás színes, a felolvasás egyben mondja a szót', () => {
+  assert.equal(markForm('schlafen', 1), 'schl[+ä]f{st}');
+  assert.equal(markForm('schlafen', 0, true), 'schl[-a]f{e}');
+  assert.equal(markForm('geben', 2), 'g[+i]b{t}');
+  assert.equal(markForm('rechnen', 1), 'rechn{est}');
+  assert.equal(markForm('sein', 1), 'bist');
+  for (const [v, { forms }] of Object.entries(CONJ)) for (let i = 0; i < 6; i++)
+    assert.equal(markForm(v, i).replace(/[{}]|\[[+-]|\]/g, ''), forms[i], `${v} ${i}: a kiemelés nem változtat a szón`);
+  const verb = t('ragozas', 'verb:schlafen|1');
+  assert.match(verb.rule, /schl<b class="v-new">ä<\/b>f<b class="sfx">st<\/b>/);
+  assert.match(verb.rule, /schl<b class="v-old">a<\/b>f/);
+  assert.match(verb.steps[0], /f<b class="v-new">ä<\/b>hr<b class="sfx">st<\/b>/, 'a szabály példáiban is');
+  assert.match(t('ragozas', 'verb:lernen|1').steps[0], /du <b class="sfx">-st<\/b>/, 'a végződéstáblában is');
+  assert.match(t('tobbes', 'noun:Zahn').rule, /Z<b class="v-new">ä<\/b>hn<b class="sfx">e<\/b>/);
+  const parts = speechParts(verb.rule, 'hu-HU', PACK.speechText);
+  assert(parts.some(x => x.lang === 'de-DE' && /du schläfst/.test(x.text)), JSON.stringify(parts));
+  for (const T of PACK.topics) assert.doesNotMatch(Object.values(PACK.help(T.id)).flat().join(' '), /[{}]|\[[+-]/, `${T.id}: a súgóban nincs jelölés`);
 });
 
 test('Rendhagyó és elváló alakok, német helyesírás', () => {

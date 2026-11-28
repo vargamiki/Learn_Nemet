@@ -1,0 +1,12 @@
+/* ===== Német vonatút: saját háttér a közös váz csillagos ege helyett =====
+   A keret #stars rétege (css/style.css) űrös csillagokat rajzol; itt dombos táj és vasúti sín kerül a helyére.
+   A színek áttetszőek, így minden kinyitható tájjal (bg:…) működnek. */
+#stars {
+  opacity: 1;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 260' preserveAspectRatio='none'%3E%3Cpath d='M0 150 C180 90 320 120 460 140 S760 70 940 110 S1300 150 1600 95 V260 H0Z' fill='%23ffffff' fill-opacity='.06'/%3E%3Cpath d='M0 190 C220 150 420 175 620 185 S980 140 1200 170 S1450 190 1600 165 V260 H0Z' fill='%23000000' fill-opacity='.22'/%3E%3Crect x='0' y='222' width='1600' height='38' fill='%23000000' fill-opacity='.28'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='26'%3E%3Crect x='6' y='6' width='28' height='14' rx='2' fill='%23a16207' fill-opacity='.55'/%3E%3Crect x='0' y='8' width='40' height='3' fill='%23cbd5e1' fill-opacity='.7'/%3E%3Crect x='0' y='16' width='40' height='3' fill='%23cbd5e1' fill-opacity='.7'/%3E%3C/svg%3E");
+  background-size: 100% 260px, 40px 26px;
+  background-position: left bottom, left bottom 6px;
+  background-repeat: no-repeat, repeat-x;
+}

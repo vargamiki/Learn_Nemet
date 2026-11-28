@@ -241,8 +241,8 @@ export const PACK = {
       : { about: 'A főnevek nagybetűsek. Az umlaut és a ß nem cserélhető le más betűre.', example: 'Mäppchen, Fuß, süß' };
     return { title: `${t.icon} ${t.place}: ${t.name}`, subtitle: t.sub, tip: 'Feladat közben az F1 a jobb oldali súgót nyitja meg.', ...guide };
   },
-  // felolvasáskor a hiány (___) rövid szünet legyen, ne „aláhúzás”
-  speechText: html => String(html ?? '').replace(/<[^>]+>/g, ' ').replace(/_{2,}/g, ' … '),
+  // felolvasáskor a hiány (___) rövid szünet legyen, ne „aláhúzás”; a kiemelés (<b>) nem bontja szét a szót
+  speechText: html => String(html ?? '').replace(/<\/?b\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/_{2,}/g, ' … '),
   topicLabel: id => lookup(id)?.name || id,
   subLabel: (id, sub) => allKeys[id]?.get(sub)?.[0].de || '',
   parentTopics(box, u) { for (const t of TOPICS) box.append(el('p', null, `<b>${E(t.place)} · ${E(t.name)}</b>: ${E(status(u, t.id).label)}`)); },

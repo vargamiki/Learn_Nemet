@@ -7,13 +7,17 @@
 import { escHtml as E } from '../core/dom.js';
 import { de } from '../core/lang.js';
 
-export const D = s => de(E(s));
+// Kiemelés a német részben: {st} = toldalék (félkövér, kék), [+ä] = megváltozott hang (zöld), [-a] = eredeti hang (piros).
+// A felolvasó ezeket a jelöléseket nem hallja (PACK.speechText szóköz nélkül veszi ki a <b> címkét).
+const FMT = s => E(s).replace(/\{([^}]*)\}/g, '<b class="sfx">$1</b>').replace(/\[\+([^\]]*)\]/g, '<b class="v-new">$1</b>').replace(/\[-([^\]]*)\]/g, '<b class="v-old">$1</b>');
+const LONE_SUFFIX = /^-[\p{L}]+(?:\/-[\p{L}]+)*$/u;
+export const D = s => de(LONE_SUFFIX.test(String(s)) ? `<b class="sfx">${E(s)}</b>` : FMT(s));
 // Szövegben `…` közé írt német részek jelölése: G('A `der Kuchen` nem ilyen.')
 // A magyar részben álló német végződések (-chen, -ung, -st …) is jelölést kapnak, ha szóköz vagy zárójel előzi meg őket.
 const SUFFIX = /(^|[\s(])(-[a-zäöüß]+(?:\/-[a-zäöüß]+)*)/gu;
-const markSuffixes = s => E(s).replace(SUFFIX, (_, pre, suf) => pre + de(suf));
+const markSuffixes = s => E(s).replace(SUFFIX, (_, pre, suf) => pre + D(suf));
 export const G = s => String(s).split('`').map((p, i) => (i % 2 ? D(p) : markSuffixes(p))).join('');
-const plain = s => String(s).replace(/`/g, '');
+export const plain = s => String(s).replace(/`/g, '').replace(/\{([^}]*)\}/g, '$1').replace(/\[[+-]([^\]]*)\]/g, '$1');
 
 // --- A súgó (F1, témaleírás) teljes kezdő szabálytára: [fajta, szabály, példa, megjegyzés]; sima szöveg
 export const GENUS_RULES = {
@@ -137,25 +141,31 @@ export function pluralShape(sing, plur) {
 function pluralPattern(w, ending) {
   const s = w.de, art = w.articles[0];
   if (/(chen|lein)$/.test(s)) return G('A -chen és -lein végű szavak többes számban nem változnak: `das Mädchen` → `die Mädchen`.');
-  if (/in$/.test(s) && art === 'die') return G('A női személyt jelölő -in végű szavak többes száma -innen: `die Lehrerin` → `die Lehrerinnen`.');
-  if (ending === '-s') return G('Sok magánhangzóra végződő vagy idegen eredetű szó többes száma -s: `der Kuli` → `die Kulis`, `die Mama` → `die Mamas`.');
-  if (/(er|el|en)$/.test(s) && art !== 'die') return G('Az -er, -el, -en végű hímnemű és semlegesnemű szavak többes számban nem kapnak végződést, legfeljebb umlautot: `der Lehrer` → `die Lehrer`, `der Apfel` → `die Äpfel`.');
-  if (art === 'die' && (ending === '-n' || ending === '-en')) return G('A nőnemű szavak többes száma többnyire -n vagy -en: `die Lampe` → `die Lampen`, `die Tür` → `die Türen`.');
-  if (ending === '-er') return G('Sok egytagú semlegesnemű szó többes száma -er, gyakran umlauttal: `das Buch` → `die Bücher`, `das Bild` → `die Bilder`.');
-  if (ending === '-e') return G('Sok hímnemű és egytagú szó többes száma -e, gyakran umlauttal: `der Tisch` → `die Tische`, `der Stuhl` → `die Stühle`.');
+  if (/in$/.test(s) && art === 'die') return G('A női személyt jelölő -in végű szavak többes száma -innen: `die Lehrerin` → `die Lehrerin{nen}`.');
+  if (ending === '-s') return G('Sok magánhangzóra végződő vagy idegen eredetű szó többes száma -s: `der Kuli` → `die Kuli{s}`, `die Mama` → `die Mama{s}`.');
+  if (/(er|el|en)$/.test(s) && art !== 'die') return G('Az -er, -el, -en végű hímnemű és semlegesnemű szavak többes számban nem kapnak végződést, legfeljebb umlautot: `der Lehrer` → `die Lehrer`, `der Apfel` → `die [+Ä]pfel`.');
+  if (art === 'die' && (ending === '-n' || ending === '-en')) return G('A nőnemű szavak többes száma többnyire -n vagy -en: `die Lampe` → `die Lampe{n}`, `die Tür` → `die Tür{en}`.');
+  if (ending === '-er') return G('Sok egytagú semlegesnemű szó többes száma -er, gyakran umlauttal: `das Buch` → `die B[+ü]ch{er}`, `das Bild` → `die Bild{er}`.');
+  if (ending === '-e') return G('Sok hímnemű és egytagú szó többes száma -e, gyakran umlauttal: `der Tisch` → `die Tisch{e}`, `der Stuhl` → `die St[+ü]hl{e}`.');
   return G('A többes számot sokszor a szóval együtt kell megtanulni. A névelő mindig `die`.');
+}
+// A többes alak kiemeléssel: a megváltozott hang [+…], a végződés {…}
+function markPlural(sing, noun, umlaut, ending) {
+  let body = ending ? noun.slice(0, noun.length - (ending.length - 1)) : noun;
+  if (umlaut) { const n = umlaut.split(' → ')[1], k = body.indexOf(n); if (k >= 0) body = body.slice(0, k) + `[+${n}]` + body.slice(k + n.length); }
+  return body + (ending ? `{${ending.slice(1)}}` : '');
 }
 export function pluralGuide(w) {
   const sing = `${w.articles[0]} ${w.de}`, plur = w.plural, noun = plur.slice(4);
   const { umlaut, ending } = pluralShape(w.de, noun);
   const parts = [];
-  if (umlaut) parts.push(`a tő magánhangzója umlautot kap (${D(umlaut)})`);
+  if (umlaut) { const [o, n] = umlaut.split(' → '); parts.push(`a tő magánhangzója umlautot kap (${D('[-' + o + ']')} → ${D('[+' + n + ']')})`); }
   if (ending) parts.push(`${D(ending)} végződést kap`);
   const change = parts.length ? parts.join(', és ') : 'a szó nem változik, csak a névelő lesz ' + D('die');
   return {
     tip: G('Többes számban a névelő mindig `die`. Figyeld a szó végét is!'),
     rule: pluralPattern(w, ending),
-    reason: `${D(sing)} → ${D(plur)}: ${change}.`,
+    reason: `${D(sing)} → ${D('die ' + markPlural(w.de, noun, umlaut, ending))}: ${change}.`,
     help: G('Először a névelő: többes számban mindig `die`. Aztán gondold végig, kap-e a szó végződést (-e, -er, -n, -en, -s) vagy umlautot.'),
     umlaut, ending,
   };
@@ -203,46 +213,69 @@ export const CONJ = Object.fromEntries(Object.entries(VERBS).map(([v, [s, kind =
 // A mondatvégi kiegészítés (a kérdésben a hiány után)
 export const TAILS = { zuordnen: 'die Wörter zu', möchten: 'ein Buch', 'am Computer sitzen': 'am Computer' };
 
-const ENDINGS_LINE = 'ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en';
+const ENDINGS_LINE = 'ich {-e}, du {-st}, er/sie/es {-t}, wir {-en}, ihr {-t}, sie/Sie {-en}';
 // Rövid tippek és szabályok igetípusonként (a ` közötti rész német)
 const KIND = {
-  regular: ['Melyik személyrag illik ehhez a személyhez?', 'A szabályos igéknél a tőhöz a személyrag kerül: `' + ENDINGS_LINE + '`. Példa: `du lernst`.'],
-  extraE: ['Figyeld a tő végét: -t, -d vagy -n után könnyebb kimondani egy kötőhanggal.', 'Ha a tő -t, -d vagy -chn/-gn/-dn végű, a `du`, `er/sie/es` és `ihr` alak elé kötő-e kerül: `du arbeitest`, `er arbeitet`, `ihr arbeitet`.'],
-  sibilant: ['Figyeld a tő végét: sziszegő hang (s, ß, z, tz)?', 'Ha a tő s, ß, z vagy tz hangra végződik, a `du` alak ragja csak -t: `du heißt`, `du tanzt`.'],
-  vowel: ['Ennél az igénél a tő magánhangzója megváltozhat.', 'Néhány erős igénél a `du` és `er/sie/es` alakban megváltozik a tő magánhangzója (a → ä, au → äu, e → i): `du fährst`, `er gibt`. A többi alak szabályos.'],
-  vowelSibilant: ['Itt két dologra figyelj: a magánhangzóra és a sziszegő tővégre.', 'A `lesen` igénél a `du` és `er/sie/es` alakban e → ie, és a sziszegő tővég miatt a `du` alak ragja csak -t: `du liest`, `er liest`.'],
-  eln: ['Az -eln végű igéknél egy e kieshet.', 'Az -eln végű igéknél az `ich` alakban a tő e-je kieshet (`ich bastle`), a `wir` és `sie/Sie` alak ragja pedig csak -n: `wir basteln`.'],
-  ern: ['Az -ern végű igéknél a többes szám ragja rövidebb.', 'Az -ern végű igéknél: `ich klettere`, `du kletterst`; a `wir` és `sie/Sie` alak ragja csak -n: `wir klettern`.'],
+  regular: ['Melyik személyrag illik ehhez a személyhez?', 'A szabályos igéknél a tőhöz a személyrag kerül: `' + ENDINGS_LINE + '`. Példa: `du lern{st}`.'],
+  extraE: ['Figyeld a tő végét: -t, -d vagy -n után könnyebb kimondani egy kötőhanggal.', 'Ha a tő -t, -d vagy -chn/-gn/-dn végű, a `du`, `er/sie/es` és `ihr` alak elé kötő-e kerül: `du arbeit{est}`, `er arbeit{et}`, `ihr arbeit{et}`.'],
+  sibilant: ['Figyeld a tő végét: sziszegő hang (s, ß, z, tz)?', 'Ha a tő s, ß, z vagy tz hangra végződik, a `du` alak ragja csak -t: `du heiß{t}`, `du tanz{t}`.'],
+  vowel: ['Ennél az igénél a tő magánhangzója megváltozhat.', 'Néhány erős igénél a `du` és `er/sie/es` alakban megváltozik a tő magánhangzója (`[-a]` → `[+ä]`, `[-au]` → `[+äu]`, `[-e]` → `[+i]`): `du f[+ä]hr{st}`, `er g[+i]b{t}`. A többi alak szabályos.'],
+  vowelSibilant: ['Itt két dologra figyelj: a magánhangzóra és a sziszegő tővégre.', 'A `lesen` igénél a `du` és `er/sie/es` alakban `[-e]` → `[+ie]`, és a sziszegő tővég miatt a `du` alak ragja csak -t: `du l[+ie]s{t}`, `er l[+ie]s{t}`.'],
+  eln: ['Az -eln végű igéknél egy e kieshet.', 'Az -eln végű igéknél az `ich` alakban a tő e-je kieshet (`ich bastl{e}`), a `wir` és `sie/Sie` alak ragja pedig csak -n: `wir bastel{n}`.'],
+  ern: ['Az -ern végű igéknél a többes szám ragja rövidebb.', 'Az -ern végű igéknél: `ich kletter{e}`, `du kletter{st}`; a `wir` és `sie/Sie` alak ragja csak -n: `wir kletter{n}`.'],
   sein: ['A `sein` rendhagyó: minden alakját külön kell tudni.', 'A `sein` (lenni) rendhagyó: `ich bin, du bist, er ist, wir sind, ihr seid, sie sind`.'],
-  haben: ['A `haben` majdnem szabályos, de két alakja rövidebb.', 'A `haben` a `du` és `er/sie/es` alakban elveszti a b-t: `du hast`, `er hat`. A többi alak szabályos: `ich habe, wir haben, ihr habt`.'],
-  werden: ['A `werden` rendhagyó: két alakjában e → i.', 'A `werden` rendhagyó: `du wirst`, `er wird` (e → i, és az `er` alak végén nincs -t); `ihr werdet`.'],
-  wish: ['A `möchten` végződései: -e, -est, -e, -en, -et, -en.', 'A `möchten` (szeretne) a `möch-` tő után így ragozódik: `ich möchte, du möchtest, er möchte, wir möchten, ihr möchtet, sie möchten`. Az `er` alak ugyanaz, mint az `ich`.'],
-  separable: ['Elváló igekötős ige: az igekötő a mondat végére kerül.', 'Az elváló igekötős igéknél az igekötő a mondat végére kerül: `zuordnen` → `ich ordne … zu`. Az `ordn-` tő után kötő-e kell: `du ordnest`, `er ordnet`.'],
+  haben: ['A `haben` majdnem szabályos, de két alakja rövidebb.', 'A `haben` a `du` és `er/sie/es` alakban elveszti a b-t: `du ha{st}`, `er ha{t}`. A többi alak szabályos: `ich hab{e}, wir hab{en}, ihr hab{t}`.'],
+  werden: ['A `werden` rendhagyó: két alakjában e → i.', 'A `werden` rendhagyó: `du w[+i]r{st}`, `er w[+i]rd` (`[-e]` → `[+i]`, és az `er` alak végén nincs -t); `ihr werd{et}`.'],
+  wish: ['A `möchten` végződései: -e, -est, -e, -en, -et, -en.', 'A `möchten` (szeretne) a `möch-` tő után így ragozódik: `ich möcht{e}, du möcht{est}, er möcht{e}, wir möcht{en}, ihr möcht{et}, sie möcht{en}`. Az `er` alak ugyanaz, mint az `ich`.'],
+  separable: ['Elváló igekötős ige: az igekötő a mondat végére kerül.', 'Az elváló igekötős igéknél az igekötő a mondat végére kerül: `zuordnen` → `ich ordne … zu`. Az `ordn-` tő után kötő-e kell: `du ordn{est}`, `er ordn{et}`.'],
 };
 export const CONJ_PATTERNS = Object.values(KIND).map(([, r]) => plain(r));
-export const PRESENT_SUMMARY = ['Jelen idejű személyragok: ' + ENDINGS_LINE + '.'];
+export const PRESENT_SUMMARY = ['Jelen idejű személyragok: ' + plain(ENDINGS_LINE) + '.'];
 const stemOf = verb => verb.replace(/(en|n)$/, '');
+// Személyragok igetípusonként (a kiemeléshez); null: rendhagyó, nincs kiemelés
+const END = {
+  regular: ['e', 'st', 't', 'en', 't', 'en'], extraE: ['e', 'est', 'et', 'en', 'et', 'en'], separable: ['e', 'est', 'et', 'en', 'et', 'en'],
+  sibilant: ['e', 't', 't', 'en', 't', 'en'], vowel: ['e', 'st', 't', 'en', 't', 'en'], vowelSibilant: ['e', 't', 't', 'en', 't', 'en'],
+  eln: ['e', 'st', 't', 'n', 't', 'n'], ern: ['e', 'st', 't', 'n', 't', 'n'], wish: ['e', 'est', 'e', 'en', 'et', 'en'],
+  haben: ['e', 'st', 't', 'en', 't', 'en'], werden: ['e', 'st', '', 'en', 'et', 'en'], sein: null,
+};
+// A ragozott alak kiemelő jelöléssel: tő + {rag}; tőhangváltásnál a megváltozott hang [+…], az ich alakban az eredeti [-…]
+export function markForm(verb, j, old = false) {
+  const { forms, kind } = CONJ[verb], ends = END[kind];
+  if (!ends) return forms[j];
+  const cut = k => forms[k].endsWith(ends[k]) ? forms[k].slice(0, forms[k].length - ends[k].length) : null;
+  let st = cut(j);
+  if (st == null) return forms[j];
+  if (['vowel', 'vowelSibilant'].includes(kind) && ([1, 2].includes(j) || old)) {
+    const a = cut(0), b = cut(old ? 1 : j);
+    let p = 0; while (p < a.length && p < b.length && a[p] === b[p]) p++;
+    let q = 0; while (q < a.length - p && q < b.length - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+    const src = old ? a : b, mid = src.slice(p, src.length - q);
+    if (mid) st = src.slice(0, p) + (old ? '[-' : '[+') + mid + ']' + src.slice(src.length - q);
+  }
+  return st + (ends[j] ? `{${ends[j]}}` : '');
+}
 
 // Visszaad: { tip, rule, reason, table, help } (HTML)
 export function verbGuide(verb, i) {
   const { forms, kind, tail } = CONJ[verb];
   const base = verb === 'am Computer sitzen' ? 'sitzen' : verb === 'zuordnen' ? 'ordnen' : verb;
-  const p = PERSONS[i], form = forms[i], say = `${p.split('/')[0]} ${form}${tail ? ' … ' + tail : ''}`;
+  const p = PERSONS[i], form = forms[i], say = `${p.split('/')[0]} ${markForm(verb, i)}${tail ? ' … ' + tail : ''}`;
   const stem = stemOf(base);
   let why;
   if (['sein', 'werden'].includes(kind) || (kind === 'haben' && [1, 2].includes(i))) why = `rendhagyó alak, ezt külön kell megtanulni.`;
   else if (kind === 'wish') why = `a ${D('möch-')} tő után ${D(['-te', '-test', '-te', '-ten', '-tet', '-ten'][i])} áll.`;
   else if ((kind === 'extraE' || kind === 'separable') && [1, 2, 4].includes(i)) why = `a ${D(stem + '-')} tő után kötő-e kell, ezért ${D(['', '-est', '-et', '', '-et'][i])}.`;
   else if (kind === 'sibilant' && i === 1) why = `a ${D(stem + '-')} tő sziszegő hangra végződik, ezért a rag csak ${D('-t')}.`;
-  else if (kind === 'vowel' && [1, 2].includes(i)) why = `a tő magánhangzója megváltozik (${D('ich ' + forms[0])} → ${D(p.split('/')[0] + ' ' + form)}), utána ${D(ENDINGS[i])}.`;
-  else if (kind === 'vowelSibilant' && i === 1) why = `e → ie, és a sziszegő tővég miatt a rag csak ${D('-t')}.`;
-  else if (kind === 'vowelSibilant' && i === 2) why = `e → ie, utána ${D('-t')}.`;
+  else if (kind === 'vowel' && [1, 2].includes(i)) why = `a tő magánhangzója megváltozik (${D('ich ' + markForm(verb, 0, true))} → ${D(p.split('/')[0] + ' ' + markForm(verb, i))}), utána ${D(ENDINGS[i])}.`;
+  else if (kind === 'vowelSibilant' && i === 1) why = `${D('[-e]')} → ${D('[+ie]')}, és a sziszegő tővég miatt a rag csak ${D('-t')}.`;
+  else if (kind === 'vowelSibilant' && i === 2) why = `${D('[-e]')} → ${D('[+ie]')}, utána ${D('-t')}.`;
   else if (kind === 'eln' && i === 0) why = `az ${D('-eln')} végű igénél a tő e-je kieshet (${D('ich bastle')} vagy ${D('ich bastele')}).`;
   else if ((kind === 'eln' || kind === 'ern') && [3, 5].includes(i)) why = `${D('-eln')}/${D('-ern')} végű igénél itt csak ${D('-n')} a rag.`;
   else if (kind === 'ern' && i === 0) why = `az ${D('-ern')} végű igénél a ${D('-e')} rag a teljes tőhöz kerül.`;
   else why = `a ${D(stem + '-')} tőhöz a ${D(p.split('/')[0])} személyrag kerül: ${D(ENDINGS[i])}.`;
   const sep = kind === 'separable' ? ` Az igekötő (${D('zu')}) a mondat végére kerül.` : '';
-  const table = '<b>Az ige hat alakja:</b><br>' + PERSONS.map((pp, j) => D(`${pp} ${forms[j]}${verb === 'basteln' && j === 0 ? ' / bastele' : ''}${tail ? ' … ' + tail : ''}`)).join('<br>');
+  const table = '<b>Az ige hat alakja:</b><br>' + PERSONS.map((pp, j) => D(`${pp} ${markForm(verb, j)}${verb === 'basteln' && j === 0 ? ' / bastele' : ''}${tail ? ' … ' + tail : ''}`)).join('<br>');
   return {
     tip: G(KIND[kind][0]),
     rule: G(KIND[kind][1]),

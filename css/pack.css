@@ -10,3 +10,8 @@
   background-position: left bottom, left bottom 6px;
   background-repeat: no-repeat, repeat-x;
 }
+
+/* Kiemelés a német példákban: toldalék (félkövér, kék), tőhangváltás (régi magánhangzó piros, új zöld). */
+.sfx { font-weight: 800; color: #2563eb; }
+.v-new { font-weight: 800; color: #16a34a; }
+.v-old { font-weight: 800; color: #dc2626; }

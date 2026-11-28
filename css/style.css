@@ -247,15 +247,15 @@ b.big { font-size: 1.35em; color: var(--pri); }
 .chips .chip .dot { margin-right: 2px; }
 
 /* Visszajelzés, magyarázat */
-.side-body { min-height: 260px; }
+.side-body { min-height: 260px; font-size: 20px; } /* a magyarázat minden szövege egyforma, a törzsnél eggyel nagyobb */
 .side-empty { text-align: center; color: var(--soft); padding: 30px 10px; }
 .big-emoji { font-size: 64px; }
 .fb { border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; font-weight: 700; }
 .fb.ok { background: var(--okbg); color: #166534; } .fb.bad { background: var(--badbg); color: #991b1b; } .fb.hint { background: var(--warnbg); color: #92400e; }
-.fb .fb-title { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+.fb .fb-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
 .steps { counter-reset: st; }
 .step { position: relative; padding: 10px 12px 10px 46px; border-radius: 14px; background: #f8fafc; margin-bottom: 10px; line-height: 1.5; animation: pop .3s ease-out; }
-.step::before { counter-increment: st; content: counter(st); position: absolute; left: 10px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--pri); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: 15px; }
+.step::before { counter-increment: st; content: counter(st); position: absolute; left: 10px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--pri); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: 16px; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
 /* ✍️ Beíró ablak: animáció nélkül (iPaden a billentyűzet csak azonnali fókusznál nyílik) */
 .modal-box.retype-box { max-width: 460px; text-align: center; animation: none; }
@@ -268,7 +268,7 @@ b.big { font-size: 1.35em; color: var(--pri); }
 .rt-btns { justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .rt-btns button:disabled { opacity: .45; cursor: default; }
 .rt-skip { font-size: 14px; opacity: .8; }
-.yours { font-size: 15px; color: var(--soft); margin-bottom: 8px; }
+.yours { font-size: inherit; color: var(--soft); margin-bottom: 8px; }
 .yours b { color: var(--bad); }
 
 /* --- ⚙️ Szülői beállítások: füles ablak --- */
@@ -545,7 +545,7 @@ body.dys, body.dys button, body.dys input { font-family: "OpenDyslexic", "Comic 
 .gap-opts { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
 .gap-inp { max-width: 220px; margin: 8px auto 0; display: block; text-align: center; }
 /* „Miért?” sor jó válasz után (task.rule) */
-.fb-why { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--pri-soft); font-size: 15px; line-height: 1.4; }
+.fb-why { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--pri-soft); font-size: inherit; line-height: 1.5; }
 /* 🔊 felolvasó hang választó */
 .voice-box .set-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .voice-box select { min-width: 0; max-width: 100%; }

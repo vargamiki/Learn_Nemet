@@ -63,7 +63,7 @@ Utána böngészőben: `http://localhost:8000/`. Dátum szimulálása (külön t
 
 ## Felhő
 
-Egyelőre helyi módban fut. A beállítás lépései: [FIREBASE.md](FIREBASE.md).
+A felhős mentés a `learn-nemet` Firebase-projekten fut (Google-belépés, Realtime Database). A beállítás és a biztonság leírása: [FIREBASE.md](FIREBASE.md).
 
 ---
 

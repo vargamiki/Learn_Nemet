@@ -1,8 +1,8 @@
 # Felhős mentés – beállítás és biztonság
 
-A Német vonatút felhős mentése **még nincs beállítva**: a [js/game/firebase-config.js](js/game/firebase-config.js) fájlban üres az `apiKey`, ezért az app **helyi módban** fut. Ilyenkor minden adat csak abban a böngészőben van, ahol a gyerek gyakorol. A mentési kulcs saját (`nemet_kezdo_v1`), így a német játék nem keveredik a Matek és a Helyesírás mentéseivel.
+A Német vonatút felhős mentése **be van állítva**: a Firebase-projekt neve `learn-nemet`, a beállítások a [js/game/firebase-config.js](js/game/firebase-config.js) fájlban vannak. A mentési kulcs saját (`nemet_kezdo_v1`), így a német játék nem keveredik a Matek és a Helyesírás mentéseivel. Felhő nélkül (üres `apiKey`) az app **helyi módban** működik: minden adat csak abban a böngészőben van, ahol a gyerek gyakorol.
 
-A felhővel a szülő **Google-fiókkal** lép be, és minden eszközön ugyanaz az állás látszik. A felhőkezelés a közös keretben van (`js/core/cloud.js`), a felépítés ugyanaz, mint a Matek Űrkalandnál és a Helyesírás Kalandnál. A testvérjátékok **külön Firebase-projektet** használnak, hogy az adataik ne keveredjenek; ehhez a játékhoz is érdemes egy újat létrehozni (javasolt név: `nemet-kezdo`).
+A felhővel a szülő **Google-fiókkal** lép be, és minden eszközön ugyanaz az állás látszik. A felhőkezelés a közös keretben van (`js/core/cloud.js`), a felépítés ugyanaz, mint a Matek Űrkalandnál és a Helyesírás Kalandnál. A testvérjátékok **külön Firebase-projektet** használnak, hogy az adataik ne keveredjenek; ennek a játéknak a projektje a `learn-nemet`. Az alábbi lépések akkor kellenek, ha a projektet újra kell létrehozni.
 
 ## Adatszerkezet (Realtime Database)
 

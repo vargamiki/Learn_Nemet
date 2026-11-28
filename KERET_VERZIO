@@ -1,9 +1,9 @@
 {
   "keret": "keretrendszer",
-  "verzio": "1.18.0",
-  "commit": "33fee69",
+  "verzio": "1.19.0",
+  "commit": "edb242e",
   "datum": "2026-11-28",
-  "ujjlenyomat": "5ee5bfde63ce869c2f8c6edff8ae34d00152cece7257162494797ed093f8d637",
+  "ujjlenyomat": "90112abdb9be40fe5b15a2417af73c8bf39d44a056f465578b9e8897b442c9af",
   "fajlok": [
     "js/core/answer-spec.js",
     "js/core/answer-ui.js",
@@ -18,6 +18,7 @@
     "js/core/device.js",
     "js/core/dom.js",
     "js/core/events.js",
+    "js/core/firebase-learn.js",
     "js/core/gap-ui.js",
     "js/core/keys.js",
     "js/core/lang.js",
@@ -60,6 +61,7 @@
     "js/shell/voice-ui.js",
     "js/shell/weekly-ui.js",
     "css/style.css",
-    "tests/keret.test.mjs"
+    "tests/keret.test.mjs",
+    "database.rules.json"
   ]
 }

@@ -63,7 +63,7 @@ Utána böngészőben: `http://localhost:8000/`. Dátum szimulálása (külön t
 
 ## Felhő
 
-A felhős mentés a `learn-nemet` Firebase-projekten fut (Google-belépés, Realtime Database). A beállítás és a biztonság leírása: [FIREBASE.md](FIREBASE.md).
+A felhős mentés a közös `learn` Firebase-projekten fut (a játék saját ága: `apps/nemet`) (Google-belépés, Realtime Database). A beállítás és a biztonság leírása: [FIREBASE.md](FIREBASE.md).
 
 ---
 

@@ -195,6 +195,20 @@ test('Hibajavító kör, ikerfeladat, önálló mentéskulcs', () => {
   assert(SETTINGS.some(s => s.key === 'stepHelp'));
 });
 
+test('A súgó (❓ / F1) egyik feladatnál sem mondja ki a választ', () => {
+  const bare = h => String(h).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, ''); // a kiemelés ne vágja ketté a szót
+  const bad = [];
+  for (const task of ALL.filter(x => ['nevelo', 'ragozas'].includes(x.topic))) {
+    const [id, variant] = task.sub.split('|'), w = WORDS.find(x => x.id === id);
+    const answers = task.topic === 'nevelo' ? [variant || `${w.articles[0]} ${w.de}`] : [].concat(task.solution).filter(a => a !== w.de); // a főnévi igenév a kérdésben is látszik
+    for (const a of answers) {
+      if (task.helpSteps.some(h => new RegExp(`(?<!\\p{L})${a}(?!\\p{L})`, 'u').test(bare(h)))) bad.push(`${task.sub}: ${a}`);
+    }
+    assert(task.helpSteps.length, task.sub);
+  }
+  assert.deepEqual([...new Set(bad)], []);
+});
+
 test('Arculat: vonatút Németországon át, Dackel németül dicsér, nincs űrös örökség', () => {
   const SPACE = /🚀|🧑‍🚀|👩‍🚀|👨‍🚀|👽|Űr|űr(?!lap)|rakét|bolygó|galaxis|⛽/iu;
   const texts = JSON.stringify({ ...GAME, ranks: undefined, catalog: undefined, events: undefined, gifts: undefined, migrate: undefined });

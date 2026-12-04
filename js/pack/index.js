@@ -85,6 +85,11 @@ function finish(base, { q, answer, solution = answer.correct, correct, tip, slip
     speech, speechLang: 'hu-HU',
   };
 }
+// A súgóban nem maradhat olyan lépés, amely szó szerint kimondja a választ (például a szabály egyik példája).
+function safeHelp(steps, answers) {
+  const bare = h => String(h).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, ''); // a kiemelés ne vágja ketté a szót
+  return steps.filter(h => ![].concat(answers).some(a => new RegExp(`(?<!\\p{L})${a}(?!\\p{L})`, 'u').test(bare(h))));
+}
 const progressKey = task => `${task.topic}::${task.sub}`;
 function reviewList(u, allowed) {
   const topics = new Set(allowed || TOPICS.map(t => t.id)), today = dayNum();
@@ -111,11 +116,12 @@ function articleTask(base, w, v) {
   };
   const label = w.number === 'plural' ? 'Többes számú szó: melyik a névelő?' : 'Melyik a határozott névelő?';
   return finish(base, { q: question(label, name, E(w.hu[0])), answer: { kind: 'choice', options: ['der', 'die', 'das'], correct: art },
-    solution: art, tip: g.tip, slip, rule: g.rule, reason: g.reason, help: [g.tip, g.help], speech: D(name) });
+    solution: art, tip: g.tip, slip, rule: g.rule, reason: g.reason, help: safeHelp([g.tip, g.help], `${art} ${name}`), speech: D(name) });
 }
 function verbTask(base, w, v, L, n, rng) {
   const i = +v, { forms } = CONJ[w.de], g = verbGuide(w.de, i), answer = forms[i], tail = TAILS[w.de] ? ' ' + TAILS[w.de] : '';
   const label = w.de === 'möchten' ? 'Udvarias kívánság: melyik az alak?' : 'Mi az ige helyes alakja?';
+  const solution = w.de === 'basteln' && i === 0 ? [answer, 'bastele'] : answer;
   const slip = x => {
     const y = norm(x), j = forms.indexOf(y);
     if (j >= 0 && j !== i) return `A ${D(y)} a ${D(PERSONS[j])} alakja. Itt a ${D(PERSONS[i])} kell.`;
@@ -123,8 +129,8 @@ function verbTask(base, w, v, L, n, rng) {
   };
   return finish(base, { q: question(label, `${SUBJECTS[i]} ___${tail}`, `(${D(w.de)}${i === 5 ? ': ők vagy Ön, Önök' : ''})`),
     // választásnál az ige összes (különböző) alakja ott van, keverve; a Kihívás szinten beírás
-    answer: L === 3 ? text(answer) : { kind: 'choice', options: rng.shuffle(unique(forms)), correct: answer }, solution: w.de === 'basteln' && i === 0 ? [answer, 'bastele'] : answer,
-    tip: g.tip, slip, rule: g.rule, reason: g.reason, extra: [g.table], help: [g.help, g.rule] });
+    answer: L === 3 ? text(answer) : { kind: 'choice', options: rng.shuffle(unique(forms)), correct: answer }, solution,
+    tip: g.tip, slip, rule: g.rule, reason: g.reason, extra: [g.table], help: safeHelp([g.help, g.rule], [].concat(solution).filter(a => a !== w.de)) }); // a főnévi igenév a kérdésben is ott áll
 }
 function pluralTask(base, w, L, n, rng) {
   const a = w.plural, sing = deForms(w)[0], noun = a.slice(4), g = pluralGuide(w);

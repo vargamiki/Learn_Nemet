@@ -165,7 +165,7 @@ export const WORDS = [
   {"id": "verb:zuordnen", "de": "zuordnen", "hu": ["hozzárendelni", "párosítani"], "pos": "verb", "topics": ["igek"]},
   {"id": "other:bitte", "de": "bitte", "hu": ["kérem", "kérlek", "légy szíves"], "pos": "other", "topics": ["egyeb-kifejezes"]},
   {"id": "other:ja", "de": "ja", "hu": ["igen"], "pos": "other", "topics": ["egyeb-kifejezes"]},
-  {"id": "other:nein", "de": "nein", "hu": ["nem"], "pos": "other", "topics": ["egyeb-kifejezes"]},
+  {"id": "other:nein", "de": "nein", "hu": ["nem (tagadó válasz)"], "pos": "other", "topics": ["egyeb-kifejezes"]},
   {"id": "other:dann", "de": "dann", "hu": ["aztán", "akkor"], "pos": "other", "topics": ["melleknev-hatarozoszo"]},
   {"id": "other:gut", "de": "gut", "hu": ["jó", "jól"], "pos": "other", "topics": ["melleknev-hatarozoszo"]},
   {"id": "other:lecker", "de": "lecker", "hu": ["finom"], "pos": "other", "topics": ["melleknev-hatarozoszo"]},
